@@ -10,7 +10,8 @@
 
   const PRIV_KEY = "dnyanx_private_mode_v1";
   const DEFAULT_ENDPOINT = "http://127.0.0.1:11434/v1/chat/completions";
-  const DEFAULT_MODEL = "deepseek-r1:1.5b";
+  const DEFAULT_MODEL = "qwen2.5:0.5b";
+  const LOCAL_OFFLINE_MSG = "DnyanX Local AI is offline or not ready. Check Local Mode settings or switch to Cloud.";
   const FOLDERS = ["", "Study", "Coding", "Notes"];
 
   let privCfg = { enabled: false, endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL };
@@ -132,7 +133,7 @@
   privModal.id = "dx-priv-modal";
   privModal.innerHTML =
     `<div class="dx-pro-card">` +
-      `<div class="dx-pro-head"><h3>🔒 Private / Local AI Mode</h3><button class="dx-pro-close" id="dx-priv-close" type="button">✕</button></div>` +
+      `<div class="dx-pro-head"><h3>🔒 DnyanX Local AI</h3><button class="dx-pro-close" id="dx-priv-close" type="button">✕</button></div>` +
       `<div class="dx-pro-toggle-row">` +
         `<button class="dx-pro-mode cloud" id="dx-mode-cloud" type="button">☁️ Cloud Mode</button>` +
         `<button class="dx-pro-mode" id="dx-mode-local" type="button">🔒 Local AI</button>` +
@@ -141,7 +142,7 @@
       `<input class="dx-pro-input" id="dx-priv-ep" type="url" placeholder="${DEFAULT_ENDPOINT}" />` +
       `<label class="dx-pro-label" for="dx-priv-model">Model Name</label>` +
       `<input class="dx-pro-input" id="dx-priv-model" type="text" placeholder="${DEFAULT_MODEL}" />` +
-      `<p class="dx-pro-hint" id="dx-priv-status">Routes prompts directly from your browser to your self-hosted server (e.g., Ollama). For browser access, start Ollama with <code>OLLAMA_ORIGINS="*" ollama serve</code>.</p>` +
+      `<p class="dx-pro-hint" id="dx-priv-status">Routes prompts directly from your browser to your self-hosted local server with CORS enabled.</p>` +
       `<div class="dx-pro-actions">` +
         `<button class="dx-pro-btn" id="dx-priv-test" type="button">Test Endpoint</button>` +
         `<button class="dx-pro-btn primary" id="dx-priv-save" type="button">Save Settings</button>` +
@@ -164,7 +165,7 @@
     draftEnabled = privCfg.enabled;
     elEp.value = privCfg.endpoint;
     elModel.value = privCfg.model;
-    elStatus.textContent = "Routes prompts directly from your browser to your self-hosted server (e.g., Ollama). For browser access, run: OLLAMA_ORIGINS=\"*\" ollama serve";
+    elStatus.textContent = "Routes prompts directly from your browser to your self-hosted local server with CORS enabled.";
     syncDraftButtons();
     privModal.classList.add("open");
   }
@@ -173,12 +174,12 @@
       privBtn.classList.toggle("on-priv", privCfg.enabled);
       privBtn.textContent = privCfg.enabled ? "🔒 Local" : "🔒";
       privBtn.title = privCfg.enabled
-        ? `Private Mode ON (${privCfg.model}) — tap to configure`
-        : "Switch to Private / Local AI Mode";
+        ? "Private Local Mode • DnyanX Local AI — tap to configure"
+        : "Switch to DnyanX Local AI";
     }
     privBanner.classList.toggle("show", privCfg.enabled);
     if (privCfg.enabled) {
-      privBannerTxt.textContent = `🔒 Private Local Mode • ${privCfg.model}`;
+      privBannerTxt.textContent = "🔒 Private Local Mode • DnyanX Local AI";
     }
   }
 
@@ -198,7 +199,7 @@
     privCfg = { enabled: draftEnabled, endpoint: ep, model: mod };
     savePrivCfg();
     privModal.classList.remove("open");
-    toast(privCfg.enabled ? `🔒 Private Mode ON (${privCfg.model})` : "☁️ Cloud Mode active");
+    toast(privCfg.enabled ? "🔒 Private Local Mode • DnyanX Local AI" : "☁️ Cloud Mode active");
   };
 
   document.getElementById("dx-priv-test").onclick = async () => {
@@ -208,7 +209,7 @@
       elStatus.textContent = "Invalid URL — must start with http:// or https://";
       return;
     }
-    elStatus.textContent = "⏳ Testing local endpoint...";
+    elStatus.textContent = "⏳ Testing DnyanX Local AI...";
     const ctl = new AbortController();
     const tm = setTimeout(() => ctl.abort(), 8000);
     try {
@@ -220,16 +221,16 @@
       });
       clearTimeout(tm);
       if (!r.ok) {
-        elStatus.textContent = `⚠️ Server responded with HTTP ${r.status}. Check model name "${mod}" and endpoint path.`;
+        elStatus.textContent = "⚠️ " + LOCAL_OFFLINE_MSG;
         return;
       }
-      elStatus.textContent = `✅ Connected to ${mod}! Tap Save Settings to activate.`;
+      elStatus.textContent = "✅ DnyanX Local AI connected! Tap Save Settings to activate.";
     } catch (err) {
       clearTimeout(tm);
       const isMixed = window.location.protocol === "https:" && ep.startsWith("http:");
       elStatus.textContent = isMixed
-        ? "⚠️ Blocked or unreachable: HTTPS pages often block http:// local endpoints (mixed content) unless using localhost/tunnel with CORS enabled."
-        : "⚠️ Could not reach endpoint. Make sure Ollama/server is running with CORS allowed (OLLAMA_ORIGINS=\"*\").";
+        ? "⚠️ DnyanX Local AI could not be reached from HTTPS (mixed content blocked). Check Local Mode settings or switch to Cloud."
+        : "⚠️ " + LOCAL_OFFLINE_MSG;
     }
   };
 
@@ -249,7 +250,7 @@
       const ep = privCfg.endpoint;
       if (!isValidEndpoint(ep)) {
         return new Response(JSON.stringify({
-          error: "Invalid Local AI endpoint URL. Open 🔒 Private Mode settings to fix it or switch to Cloud Mode.",
+          error: "DnyanX Local AI endpoint URL is invalid. Check Local Mode settings or switch to Cloud.",
         }), { status: 400, headers: { "Content-Type": "application/json" } });
       }
       const messages = [];
@@ -283,9 +284,8 @@
         let data = {};
         try { data = JSON.parse(rawTxt); } catch (e) {}
         if (!res.ok) {
-          const msg = (data.error && (data.error.message || data.error)) || `HTTP ${res.status}`;
           return new Response(JSON.stringify({
-            error: `Local AI error (${msg}). Check endpoint "${ep}", model "${privCfg.model}", or switch back to Cloud Mode.`,
+            error: LOCAL_OFFLINE_MSG,
           }), { status: 502, headers: { "Content-Type": "application/json" } });
         }
         let reply =
@@ -297,19 +297,20 @@
           const t = inner.trim();
           return t ? `### Thinking\n${t}\n\n` : "";
         }).trim();
-        if (!reply) reply = "Local model returned an empty response.";
+        if (!reply) reply = "DnyanX Local AI returned an empty response.";
         return new Response(JSON.stringify({ reply, rag_count: 0, local: true }), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
       } catch (err) {
         clearTimeout(tm);
-        const reason = err && err.name === "AbortError"
-          ? "Local AI request timed out (60s)."
-          : `Could not reach local AI endpoint (${ep}). Ensure Ollama/server is running with CORS enabled (OLLAMA_ORIGINS="*").`;
-        return new Response(JSON.stringify({
-          error: `${reason} You can tap "Switch to Cloud" above to keep chatting.`,
-        }), { status: 503, headers: { "Content-Type": "application/json" } });
+        const msg = err && err.name === "AbortError"
+          ? "DnyanX Local AI timed out. Check Local Mode settings or switch to Cloud."
+          : LOCAL_OFFLINE_MSG;
+        return new Response(JSON.stringify({ error: msg }), {
+          status: 503,
+          headers: { "Content-Type": "application/json" },
+        });
       }
     };
   }
@@ -438,6 +439,12 @@
       if (!bubble || !slot) return;
       if (slot.style && slot.style.whiteSpace === "pre-wrap") return; // still streaming
       if (!row.querySelector(".acts")) return; // completed messages always have .acts
+      const checkSnippet = getCleanReplySnippet(row);
+      const visibleTxt = (slot.innerText || "").trim();
+      if (/^\s*(?:\*\*)?(?:error|connection error)\s*:/i.test(checkSnippet) || /^\s*(?:error|connection error)\s*:/i.test(visibleTxt)) {
+        row.dataset.dxChips = "skip";
+        return;
+      }
       row.dataset.dxChips = "1";
 
       const wrap = document.createElement("div");
@@ -734,7 +741,7 @@
     privSbBtn.id = "dx-priv-sb-btn";
     privSbBtn.className = "dx-sb-btn";
     privSbBtn.type = "button";
-    privSbBtn.textContent = "🔒 Private / Local AI Mode";
+    privSbBtn.textContent = "🔒 DnyanX Local AI";
     privSbBtn.onclick = () => {
       if (typeof window.toggleSb === "function") window.toggleSb(false);
       openPrivModal();
