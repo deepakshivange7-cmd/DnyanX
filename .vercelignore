@@ -1,0 +1,15 @@
+.env
+.env.*
+*.jsonl
+*.zip
+*.gguf
+*.pt
+*.bin
+llama.cpp/
+__pycache__/
+*.pyc
+.git/
+
+training/
+docs/
+README.md

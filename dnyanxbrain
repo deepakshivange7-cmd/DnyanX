@@ -1,0 +1,25 @@
+# ============================================================
+# DnyanX Core v2.0 — Brain & Inference Engine Configuration
+# (Template Only — Live secrets are stored securely in Vercel)
+# ============================================================
+
+# Primary High-Speed LPU Inference Router (3-Layer Auto-Fallback)
+DNYANX_LPU_API_KEY=configured_in_vercel_production
+DNYANX_PRIMARY_MODEL=gpt-oss-120b
+DNYANX_SECONDARY_MODEL=gpt-oss-20b
+
+# Multimodal Vision Engine (Photo & PDF Document Analysis)
+DNYANX_VISION_API_KEY=configured_in_vercel_production
+DNYANX_MAX_OUTPUT_TOKENS=8192
+DNYANX_TIMEOUT_SECONDS=60
+
+# Persistent RAG Memory & Telemetry (PostgreSQL / Supabase)
+SUPABASE_URL=configured_in_vercel_production
+SUPABASE_KEY=configured_in_vercel_production
+
+# Diffusion Image Generation Engine (Cloudflare Workers AI)
+CF_ACCOUNT_ID=configured_in_vercel_production
+CF_API_TOKEN=configured_in_vercel_production
+
+# Custom QLoRA Adapter Reference
+DNYANX_LORA_ADAPTER=dnyanx_lora_adapter_qwen2.5_1.5b_nf4

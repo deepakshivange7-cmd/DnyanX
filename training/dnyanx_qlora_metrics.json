@@ -1,0 +1,13 @@
+{
+  "project": "DnyanX AI",
+  "adapter_name": "dnyanx_lora_adapter",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "quantization": "4-bit NF4 (QLoRA)",
+  "trainable_params": 2179072,
+  "epochs": 15,
+  "duration_seconds": 32,
+  "initial_loss": 2.58,
+  "final_loss": 0.107,
+  "hardware": "NVIDIA T4 16GB GPU (Free Tier)",
+  "status": "Saved & Verified"
+}
