@@ -401,6 +401,7 @@ Observed symptoms: Dark brown concentric target-like spots on older lower leaves
       renderTrace(data.trace || [], false);
       if (activeMode === "study") {
         currentKit = data.kit;
+        window.__dxGetStudioKit = () => currentKit;
         fcIndex = 0;
         renderSummary(currentKit);
         renderQuiz(currentKit);

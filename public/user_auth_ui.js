@@ -76,8 +76,17 @@
       if (!c || !c.id || deleted.has(String(c.id))) return;
       const msgs = Array.isArray(c.messages) ? c.messages : [];
       const prev = byId.get(c.id);
-      if (!prev || msgs.length >= (Array.isArray(prev.messages) ? prev.messages.length : 0)) {
-        byId.set(c.id, Object.assign({}, c, { messages: msgs }));
+      const prevMsgs = prev && Array.isArray(prev.messages) ? prev.messages : [];
+      const hasPinned = typeof c.pinned === "boolean";
+      const hasFolder = typeof c.folder === "string";
+      const mergedMeta = {
+        pinned: hasPinned ? c.pinned : Boolean(prev && prev.pinned),
+        folder: hasFolder ? c.folder : (prev && typeof prev.folder === "string" ? prev.folder : ""),
+      };
+      if (!prev || msgs.length >= prevMsgs.length) {
+        byId.set(c.id, Object.assign({}, prev || {}, c, mergedMeta, { messages: msgs }));
+      } else if (hasPinned || hasFolder) {
+        byId.set(c.id, Object.assign({}, prev, mergedMeta));
       }
     };
     (Array.isArray(cloudList) ? cloudList : []).forEach(put);
@@ -132,6 +141,8 @@
         const light = chats.filter((c) => c && c.id && !deleted.has(String(c.id))).slice(0, 40).map((c) => ({
           id: c.id,
           title: c.title,
+          pinned: Boolean(c.pinned),
+          folder: typeof c.folder === "string" ? c.folder.slice(0, 24) : "",
           messages: (Array.isArray(c.messages) ? c.messages : []).slice(-80).map((m) => ({
             role: m.role,
             text: m.text,

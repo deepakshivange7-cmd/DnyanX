@@ -219,9 +219,13 @@ class handler(BaseHTTPRequestHandler):
                             "fileLabel": str(fl)[:120] if fl else None,
                             "rag": int(m.get("rag") or 0) if str(m.get("rag") or 0).isdigit() else 0,
                         })
+                    raw_folder = str(c.get("folder") or "").strip()[:24]
+                    safe_folder = re.sub(r"[^a-zA-Z0-9 _-]", "", raw_folder)
                     clean_chats.append({
                         "id": str(c.get("id") or f"ch_{int(time.time() * 1000)}"),
                         "title": str(c.get("title") or "New chat")[:60],
+                        "pinned": bool(c.get("pinned")),
+                        "folder": safe_folder,
                         "messages": msgs,
                     })
                 res = call_sheet_hook({"action": "save_chats", "email": email, "chats": clean_chats})
